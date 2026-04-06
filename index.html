@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Identity Gap — Ventura Decision Systems</title>
+<style>
+  :root {
+    --gold: #C8A84B;
+    --gold-dim: #7A6427;
+    --gold-faint: rgba(200,168,75,0.1);
+    --bg: #0D0D0D;
+    --bg-mid: #161616;
+    --bg-card: #1E1E1E;
+    --border: #2A2A2A;
+    --text: #FFFFFF;
+    --muted: #888888;
+    --red: #C0393B;
+    --red-faint: rgba(192,57,59,0.1);
+    --green: #1D9E75;
+    --green-faint: rgba(29,158,117,0.1);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body { background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; font-size: 15px; line-height: 1.6; }
+
+  /* NAV */
+  nav { position: sticky; top: 0; z-index: 100; background: rgba(13,13,13,0.95); border-bottom: 0.5px solid var(--border); padding: 0 2rem; display: flex; align-items: center; justify-content: space-between; height: 56px; backdrop-filter: blur(8px); }
+  .nav-brand { font-size: 13px; font-weight: 500; color: var(--gold); letter-spacing: 0.04em; }
+  .nav-links { display: flex; gap: 2rem; }
+  .nav-links a { font-size: 13px; color: var(--muted); text-decoration: none; transition: color .2s; }
+  .nav-links a:hover { color: var(--text); }
+
+  /* SECTIONS */
+  section { max-width: 860px; margin: 0 auto; padding: 5rem 2rem; }
+  section:first-of-type { padding-top: 6rem; }
+
+  /* HERO */
+  .eyebrow { font-size: 11px; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; color: var(--gold); margin-bottom: 1.25rem; }
+  h1 { font-size: clamp(36px, 6vw, 60px); font-weight: 700; line-height: 1.1; letter-spacing: -0.02em; margin-bottom: 1.25rem; font-family: Georgia, serif; }
+  .hero-sub { font-size: 18px; color: var(--muted); max-width: 560px; line-height: 1.7; margin-bottom: 2.5rem; }
+  .btn-row { display: flex; gap: 12px; flex-wrap: wrap; }
+  .btn-primary { background: var(--gold); color: #0D0D0D; border: none; border-radius: 10px; padding: 13px 24px; font-size: 14px; font-weight: 600; cursor: pointer; text-decoration: none; display: inline-block; transition: opacity .2s; }
+  .btn-primary:hover { opacity: .88; }
+  .btn-secondary { background: transparent; color: var(--gold); border: 0.5px solid rgba(200,168,75,0.4); border-radius: 10px; padding: 13px 24px; font-size: 14px; cursor: pointer; text-decoration: none; display: inline-block; transition: all .2s; }
+  .btn-secondary:hover { border-color: var(--gold); }
+  .divider { border: none; border-top: 0.5px solid var(--border); }
+
+  /* SECTION HEADINGS */
+  h2 { font-size: clamp(24px, 4vw, 36px); font-weight: 700; font-family: Georgia, serif; margin-bottom: .75rem; line-height: 1.2; }
+  .section-sub { font-size: 16px; color: var(--muted); margin-bottom: 2.5rem; max-width: 540px; line-height: 1.65; }
+
+  /* LOOP STEPS */
+  .loop-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 1.5rem; }
+  .loop-card { background: var(--bg-card); border: 0.5px solid var(--border); border-radius: 12px; padding: 1.25rem; position: relative; overflow: hidden; }
+  .loop-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: var(--gold-dim); }
+  .loop-card.danger::before { background: var(--red); }
+  .loop-num { font-size: 11px; font-weight: 600; color: var(--gold); letter-spacing: .06em; margin-bottom: .5rem; }
+  .loop-title { font-size: 15px; font-weight: 600; margin-bottom: .4rem; }
+  .loop-body { font-size: 13px; color: var(--muted); line-height: 1.5; }
+  .loop-arrow { text-align: center; color: var(--gold-dim); font-size: 20px; padding-top: .5rem; display: none; }
+  .insight-box { background: rgba(200,168,75,0.06); border: 0.5px solid var(--gold-dim); border-radius: 12px; padding: 1.25rem 1.5rem; margin-top: 1.5rem; }
+  .insight-label { font-size: 11px; font-weight: 600; color: var(--gold); letter-spacing: .06em; margin-bottom: .5rem; }
+  .insight-text { font-size: 14px; color: #CCCCCC; line-height: 1.65; }
+
+  /* PROTOTYPE */
+  .proto-tabs { display: flex; gap: 4px; background: var(--bg-card); border: 0.5px solid var(--border); border-radius: 12px; padding: 4px; margin-bottom: 1.5rem; max-width: 380px; }
+  .proto-tab { flex: 1; padding: 9px 12px; border: none; background: transparent; border-radius: 9px; font-size: 13px; color: var(--muted); cursor: pointer; transition: all .2s; }
+  .proto-tab.active { background: var(--bg-mid); color: var(--text); font-weight: 500; border: 0.5px solid var(--border); }
+  .proto-wrap { display: flex; gap: 2rem; align-items: flex-start; flex-wrap: wrap; }
+  .phone-frame { width: 300px; flex-shrink: 0; background: #111; border-radius: 28px; border: 1.5px solid #2a2a2a; overflow: hidden; min-height: 520px; }
+  .phone-screen { padding: 28px 22px 24px; min-height: 520px; display: flex; flex-direction: column; }
+  .proto-anno { flex: 1; min-width: 220px; }
+  .anno-card { background: var(--bg-card); border: 0.5px solid var(--border); border-radius: 12px; padding: 1.25rem; }
+  .anno-label { font-size: 11px; font-weight: 600; letter-spacing: .06em; color: var(--muted); margin-bottom: .5rem; text-transform: uppercase; }
+  .anno-text { font-size: 13px; color: #CCCCCC; line-height: 1.65; }
+  .anno-text strong { color: var(--text); font-weight: 500; }
+  .proto-pips { display: flex; gap: 5px; margin-bottom: 22px; }
+  .proto-pip { height: 3px; border-radius: 2px; background: rgba(255,255,255,0.1); flex: 1; transition: background .3s; }
+  .proto-pip.done { background: var(--gold); }
+  .proto-pip.act { background: rgba(200,168,75,0.4); }
+  .p-brand { font-size: 17px; font-weight: 600; color: #fff; margin-bottom: 26px; }
+  .p-brand span { color: var(--gold); }
+  .p-title { font-size: 20px; font-weight: 600; color: #fff; margin-bottom: 4px; }
+  .p-sub { font-size: 12px; color: rgba(255,255,255,.4); margin-bottom: 20px; }
+  .p-field { margin-bottom: 12px; }
+  .p-field label { display: block; font-size: 10px; color: rgba(255,255,255,.35); margin-bottom: 4px; letter-spacing: .05em; text-transform: uppercase; }
+  .p-input { width: 100%; background: rgba(255,255,255,.07); border: 0.5px solid rgba(255,255,255,.12); border-radius: 9px; padding: 11px 12px; font-size: 13px; color: #fff; outline: none; }
+  .p-btn { width: 100%; background: var(--gold); color: #0d0d0d; border: none; border-radius: 10px; padding: 13px; font-size: 13px; font-weight: 600; cursor: pointer; margin-top: 4px; }
+  .p-btn-s { width: 100%; background: transparent; color: var(--gold); border: 0.5px solid rgba(200,168,75,.3); border-radius: 10px; padding: 12px; font-size: 13px; cursor: pointer; margin-top: 8px; }
+  .p-link { background: none; border: none; color: rgba(255,255,255,.35); font-size: 12px; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; display: block; text-align: center; margin-top: 8px; }
+  .p-err { background: rgba(192,57,59,.1); border: 0.5px solid rgba(192,57,59,.35); border-radius: 9px; padding: 11px 12px; margin-bottom: 14px; }
+  .p-err-t { font-size: 13px; font-weight: 600; color: #f09595; margin-bottom: 3px; }
+  .p-err-b { font-size: 12px; color: rgba(240,149,149,.6); line-height: 1.5; }
+  .p-claim { background: rgba(200,168,75,.08); border: 0.5px solid rgba(200,168,75,.25); border-radius: 9px; padding: 12px; margin: 10px 0; display: flex; gap: 10px; }
+  .p-claim-icon { width: 28px; height: 28px; border-radius: 6px; background: rgba(200,168,75,.15); display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 12px; color: var(--gold); }
+  .p-claim-t { font-size: 13px; font-weight: 600; color: #e0be5a; margin-bottom: 2px; }
+  .p-claim-b { font-size: 11px; color: rgba(200,168,75,.5); line-height: 1.4; }
+  .p-icard { background: rgba(255,255,255,.05); border: 0.5px solid rgba(255,255,255,.09); border-radius: 10px; padding: 12px; margin-bottom: 12px; }
+  .p-irow { display: flex; justify-content: space-between; align-items: center; padding: 4px 0; border-bottom: 0.5px solid rgba(255,255,255,.05); font-size: 12px; }
+  .p-irow:last-child { border-bottom: none; }
+  .p-irow .k { color: rgba(255,255,255,.35); }
+  .p-irow .v { color: rgba(255,255,255,.8); font-weight: 500; }
+  .p-irow .v.hi { color: var(--gold); }
+  .p-irow .v.ok { color: #5dcaa5; }
+  .p-center { display: flex; flex-direction: column; align-items: center; text-align: center; flex: 1; padding: 12px 0; }
+  .p-ring-ok { width: 60px; height: 60px; border-radius: 50%; background: rgba(29,158,117,.12); border: 1.5px solid rgba(29,158,117,.4); display: flex; align-items: center; justify-content: center; margin-bottom: 16px; color: #5dcaa5; font-size: 22px; }
+  .p-ring-err { width: 60px; height: 60px; border-radius: 50%; background: rgba(192,57,59,.1); border: 1.5px solid rgba(192,57,59,.35); display: flex; align-items: center; justify-content: center; margin-bottom: 16px; }
+  .p-loop { background: rgba(192,57,59,.07); border: 0.5px solid rgba(192,57,59,.18); border-radius: 10px; padding: 12px; text-align: left; width: 100%; margin-top: 16px; }
+  .p-loop-l { font-size: 10px; color: rgba(240,149,149,.45); text-transform: uppercase; letter-spacing: .05em; margin-bottom: 5px; }
+  .p-loop-t { font-size: 12px; color: #f09595; line-height: 1.5; }
+  .p-spacer { flex: 1; }
+  .p-divrow { display: flex; align-items: center; gap: 8px; margin: 10px 0; }
+  .p-divline { flex: 1; height: 0.5px; background: rgba(255,255,255,.08); }
+  .p-divtxt { font-size: 11px; color: rgba(255,255,255,.25); }
+  .p-metabox { background: rgba(255,255,255,.04); border-radius: 8px; padding: 10px 12px; margin-bottom: 12px; }
+  .p-metalabel { font-size: 10px; color: rgba(255,255,255,.3); margin-bottom: 4px; }
+  .p-metaval { font-size: 12px; color: rgba(255,255,255,.6); }
+  .next-btn { background: transparent; border: none; color: rgba(255,255,255,.3); font-size: 12px; cursor: pointer; padding: 2px 0; text-align: center; display: block; width: 100%; margin-top: 6px; }
+
+  /* STATS */
+  .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 2rem; }
+  .stat-card { background: var(--bg-card); border: 0.5px solid var(--border); border-radius: 12px; padding: 1.25rem; border-top: 3px solid var(--gold); }
+  .stat-val { font-size: 38px; font-weight: 700; color: var(--gold); font-family: Georgia, serif; margin-bottom: .3rem; }
+  .stat-label { font-size: 13px; color: #ccc; line-height: 1.45; margin-bottom: .3rem; }
+  .stat-src { font-size: 11px; color: var(--muted); }
+  .woolworths-box { background: rgba(29,158,117,.07); border: 0.5px solid rgba(29,158,117,.25); border-radius: 12px; padding: 1.25rem 1.5rem; border-left: 3px solid var(--green); }
+  .wb-label { font-size: 11px; font-weight: 600; color: var(--green); letter-spacing: .06em; margin-bottom: .5rem; }
+  .wb-text { font-size: 14px; color: #CCCCCC; line-height: 1.65; }
+
+  /* CALCULATOR */
+  .calc-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 2rem; }
+  .calc-input { background: var(--bg-card); border: 0.5px solid var(--border); border-radius: 12px; padding: 1.1rem 1.25rem; }
+  .calc-input label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+  .calc-valrow { display: flex; align-items: baseline; gap: 5px; margin-bottom: 10px; }
+  .calc-valrow .v { font-size: 20px; font-weight: 500; color: var(--text); }
+  .calc-valrow .u { font-size: 12px; color: var(--muted); }
+  .calc-input input[type=range] { width: 100%; accent-color: var(--gold); }
+  .results-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-bottom: 1.5rem; }
+  .res-card { background: var(--bg-card); border: 0.5px solid var(--border); border-radius: 12px; padding: 1.1rem 1.25rem; border-top: 3px solid var(--red); }
+  .res-card.good { border-top-color: var(--green); }
+  .res-label { font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+  .res-val { font-size: 22px; font-weight: 600; color: #f09595; }
+  .res-card.good .res-val { color: #5dcaa5; }
+  .res-sub { font-size: 11px; color: var(--muted); margin-top: 3px; }
+  .bar-row { margin-bottom: 1.5rem; }
+  .bar-meta { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-bottom: 5px; }
+  .bar-track { height: 7px; background: var(--bg-card); border-radius: 4px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 4px; background: var(--red); transition: width .35s; }
+  .fix-banner { background: rgba(29,158,117,.08); border: 0.5px solid rgba(29,158,117,.25); border-radius: 12px; padding: 1.25rem 1.5rem; margin-bottom: 2rem; }
+  .fix-label { font-size: 11px; font-weight: 600; color: var(--green); letter-spacing: .06em; margin-bottom: .75rem; }
+  .fix-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .fix-item .fi-label { font-size: 11px; color: rgba(29,158,117,.7); margin-bottom: 3px; }
+  .fix-item .fi-val { font-size: 20px; font-weight: 600; color: #5dcaa5; }
+  .assumptions { border: 0.5px solid var(--border); border-radius: 12px; overflow: hidden; }
+  .arow { display: flex; justify-content: space-between; align-items: center; padding: 10px 1.25rem; border-bottom: 0.5px solid var(--border); font-size: 13px; }
+  .arow:last-child { border-bottom: none; }
+  .arow .ak { color: var(--muted); }
+  .arow .av { color: var(--text); font-weight: 500; font-size: 12px; text-align: right; max-width: 55%; }
+  .av small { color: var(--muted); font-weight: 400; }
+
+  /* FIX FLOW */
+  .fix-flow { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-bottom: 1.5rem; }
+  .ff-card { background: var(--bg-card); border: 0.5px solid var(--border); border-radius: 12px; padding: 1rem; position: relative; overflow: hidden; }
+  .ff-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: var(--gold); }
+  .ff-card.last::before { background: var(--green); }
+  .ff-num { width: 28px; height: 28px; border-radius: 50%; background: rgba(200,168,75,.12); border: 0.5px solid var(--gold); display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; color: var(--gold); margin-bottom: .75rem; }
+  .ff-card.last .ff-num { background: rgba(29,158,117,.12); border-color: var(--green); color: var(--green); }
+  .ff-title { font-size: 13px; font-weight: 600; margin-bottom: .3rem; }
+  .ff-body { font-size: 12px; color: var(--muted); line-height: 1.45; }
+  .impl-box { background: rgba(200,168,75,.05); border: 0.5px solid var(--gold-dim); border-radius: 12px; padding: 1.25rem 1.5rem; }
+  .impl-label { font-size: 11px; font-weight: 600; color: var(--gold); letter-spacing: .06em; margin-bottom: .75rem; }
+  .impl-item { display: flex; gap: 10px; align-items: flex-start; margin-bottom: 8px; font-size: 13px; color: #ccc; line-height: 1.5; }
+  .impl-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--gold); margin-top: 6px; flex-shrink: 0; }
+
+  /* FOOTER */
+  footer { border-top: 0.5px solid var(--border); padding: 3rem 2rem; max-width: 860px; margin: 0 auto; display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 2rem; }
+  .footer-brand { font-size: 13px; font-weight: 500; color: var(--gold); margin-bottom: .4rem; }
+  .footer-sub { font-size: 12px; color: var(--muted); }
+  .footer-note { font-size: 12px; color: var(--muted); max-width: 340px; line-height: 1.6; }
+
+  @media(max-width:600px) {
+    nav { padding: 0 1rem; }
+    .nav-links { gap: 1rem; }
+    section { padding: 3rem 1rem; }
+    .proto-wrap { flex-direction: column; }
+    .phone-frame { width: 100%; }
+    .fix-grid { grid-template-columns: repeat(2,1fr); }
+    footer { padding: 2rem 1rem; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-brand">Ventura Decision Systems</div>
+  <div class="nav-links">
+    <a href="#problem">Problem</a>
+    <a href="#prototype">Demo</a>
+    <a href="#impact">Impact</a>
+    <a href="#fix">The fix</a>
+    <a href="#calculator">Calculator</a>
+  </div>
+</nav>
+
+<section>
+  <div class="eyebrow">Customer experience audit — Woolworths SA</div>
+  <h1>The Identity Gap</h1>
+  <p class="hero-sub">In-store loyalty members cannot complete purchases online. The data exists. The customer relationship exists. The plumbing doesn't.</p>
+  <div class="btn-row">
+    <a href="#prototype" class="btn-primary">See the broken experience</a>
+    <a href="#calculator" class="btn-secondary">Calculate the revenue impact</a>
+  </div>
+</section>
+
+<hr class="divider">
+
+<section id="problem">
+  <div class="eyebrow">The problem</div>
+  <h2>A loyal customer who can't buy online.</h2>
+  <p class="section-sub">A customer with an active WRewards / MyDifference profile, created in-store, attempts to shop online for the first time. This is what happens.</p>
+
+  <div class="loop-grid">
+    <div class="loop-card">
+      <div class="loop-num">01</div>
+      <div class="loop-title">Sign in fails</div>
+      <div class="loop-body">Email not found on e-commerce auth system — despite being in the loyalty database.</div>
+    </div>
+    <div class="loop-card">
+      <div class="loop-num">02</div>
+      <div class="loop-title">Forgot password fails</div>
+      <div class="loop-body">No e-commerce account exists to send a reset link to. The loyalty email is invisible here.</div>
+    </div>
+    <div class="loop-card">
+      <div class="loop-num">03</div>
+      <div class="loop-title">New account blocked</div>
+      <div class="loop-body">SA ID number is already linked to the original loyalty email. Account creation rejected.</div>
+    </div>
+    <div class="loop-card danger">
+      <div class="loop-num">04</div>
+      <div class="loop-title">Sign in link loops back</div>
+      <div class="loop-body">The error message links to sign-in with the original email — which returns to step 1.</div>
+    </div>
+  </div>
+
+  <div class="insight-box">
+    <div class="insight-label">Key insight</div>
+    <div class="insight-text">The system surfaces the correct email during the "ID already registered" error — proof the loyalty data is there. The problem is not a data problem. It is a missing bridge between two disconnected identity layers: the in-store POS/loyalty stack and the e-commerce authentication system.</div>
+  </div>
+</section>
+
+<hr class="divider">
+
+<section id="prototype">
+  <div class="eyebrow">Interactive prototype</div>
+  <h2>Experience it — then see the fix.</h2>
+  <p class="section-sub">Walk through the actual broken journey, then switch tabs to see the proposed "Claim Your Account" resolution flow.</p>
+
+  <div class="proto-tabs">
+    <button class="proto-tab active" onclick="setProtoMode('broken')" id="pt-b">Current experience</button>
+    <button class="proto-tab" onclick="setProtoMode('fix')" id="pt-f">Proposed fix</button>
+  </div>
+
+  <div class="proto-wrap">
+    <div class="phone-frame">
+      <div class="phone-screen" id="pscreen"></div>
+    </div>
+    <div class="proto-anno">
+      <div class="anno-card">
+        <div class="anno-label">What's happening technically</div>
+        <div class="anno-text" id="panno"></div>
+      </div>
+      <div style="margin-top:12px">
+        <button class="btn-secondary" onclick="protoNext()" id="proto-next-btn" style="width:100%;margin-top:0">Next step</button>
+        <button class="btn-secondary" onclick="protoRestart()" style="width:100%;margin-top:8px;font-size:12px;padding:9px">Restart</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="divider">
+
+<section id="impact">
+  <div class="eyebrow">Business impact</div>
+  <h2>This friction has a measurable price.</h2>
+  <p class="section-sub">Research-backed figures on what login friction and loyalty fragmentation cost retailers at scale.</p>
+
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-val">75–84%</div>
+      <div class="stat-label">SA e-commerce cart abandonment rate</div>
+      <div class="stat-src">Mastercard / Netcash 2025</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-val">$18B</div>
+      <div class="stat-label">Annual global revenue lost to cart abandonment</div>
+      <div class="stat-src">Baymard Institute</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-val">87%</div>
+      <div class="stat-label">Of customers abandoned a purchase due to login friction</div>
+      <div class="stat-src">Frontegg / Forrester</div>
+    </div>
+  </div>
+
+  <div class="woolworths-box">
+    <div class="wb-label">Woolworths context</div>
+    <div class="wb-text">Woolworths invested R1 billion+ in digital capabilities over 3 years and publicly tracks online sales growth as a key KPI. Every in-store loyalty member who hits this loop and exits to Checkers Sixty60 or Takealot is a direct revenue leak — acquisition cost already paid, conversion never captured.</div>
+  </div>
+</section>
+
+<hr class="divider">
+
+<section id="fix">
+  <div class="eyebrow">The solution</div>
+  <h2>A "Claim Your Account" bridge flow.</h2>
+  <p class="section-sub">Five steps using data that already exists in the loyalty database. No new infrastructure required.</p>
+
+  <div class="fix-flow">
+    <div class="ff-card">
+      <div class="ff-num">1</div>
+      <div class="ff-title">Email not found</div>
+      <div class="ff-body">Trigger claim path instead of dead end</div>
+    </div>
+    <div class="ff-card">
+      <div class="ff-num">2</div>
+      <div class="ff-title">Verify identity</div>
+      <div class="ff-body">Match on rewards card or SA ID number</div>
+    </div>
+    <div class="ff-card">
+      <div class="ff-num">3</div>
+      <div class="ff-title">Show loyalty profile</div>
+      <div class="ff-body">Confirm details and capture consent</div>
+    </div>
+    <div class="ff-card">
+      <div class="ff-num">4</div>
+      <div class="ff-title">Set a password</div>
+      <div class="ff-body">Provision the e-commerce account</div>
+    </div>
+    <div class="ff-card last">
+      <div class="ff-num">5</div>
+      <div class="ff-title">Unified account</div>
+      <div class="ff-body">Points, history, and online access — live</div>
+    </div>
+  </div>
+
+  <div class="impl-box">
+    <div class="impl-label">Implementation scope</div>
+    <div class="impl-item"><div class="impl-dot"></div><span>One conditional: when e-commerce auth returns "not found", surface the claim path CTA</span></div>
+    <div class="impl-item"><div class="impl-dot"></div><span>One API call: query loyalty/POS system via shared identifier (rewards card or SA ID)</span></div>
+    <div class="impl-item" style="margin-bottom:0"><div class="impl-dot"></div><span>One write: provision e-commerce account and attach loyalty profile ID as foreign key</span></div>
+  </div>
+</section>
+
+<hr class="divider">
+
+<section id="calculator">
+  <div class="eyebrow">Revenue impact calculator</div>
+  <h2>What is this gap costing?</h2>
+  <p class="section-sub">Adjust the inputs to model the revenue leak against your actual traffic and order data.</p>
+
+  <div class="calc-grid">
+    <div class="calc-input">
+      <label>Monthly site visitors</label>
+      <div class="calc-valrow"><span class="v" id="cv-out">2,000,000</span><span class="u">visitors/mo</span></div>
+      <input type="range" min="500000" max="10000000" step="100000" value="2000000" id="cv">
+    </div>
+    <div class="calc-input">
+      <label>Average order value</label>
+      <div class="calc-valrow"><span class="u">R</span><span class="v" id="caov-out">850</span></div>
+      <input type="range" min="200" max="3000" step="50" value="850" id="caov">
+    </div>
+    <div class="calc-input">
+      <label>Loyalty members (% of visitors)</label>
+      <div class="calc-valrow"><span class="v" id="clm-out">18</span><span class="u">%</span></div>
+      <input type="range" min="5" max="50" step="1" value="18" id="clm">
+    </div>
+    <div class="calc-input">
+      <label>Baseline conversion rate</label>
+      <div class="calc-valrow"><span class="v" id="ccr-out">2.8</span><span class="u">%</span></div>
+      <input type="range" min="0.5" max="8" step="0.1" value="2.8" id="ccr">
+    </div>
+  </div>
+
+  <div class="results-row">
+    <div class="res-card">
+      <div class="res-label">Loyalty members stuck per month</div>
+      <div class="res-val" id="c-stuck">0</div>
+      <div class="res-sub">cannot convert online</div>
+    </div>
+    <div class="res-card">
+      <div class="res-label">Revenue lost per month</div>
+      <div class="res-val" id="c-mo">R 0</div>
+      <div class="res-sub">at baseline conversion + AOV</div>
+    </div>
+    <div class="res-card">
+      <div class="res-label">Revenue lost per year</div>
+      <div class="res-val" id="c-yr">R 0</div>
+      <div class="res-sub">compounding with loyalty churn</div>
+    </div>
+  </div>
+
+  <div class="bar-row">
+    <div class="bar-meta"><span>Loyalty member conversion rate</span><span id="c-pct">0%</span></div>
+    <div class="bar-track"><div class="bar-fill" id="c-bar" style="width:0%"></div></div>
+  </div>
+
+  <div class="fix-banner">
+    <div class="fix-label">Recovery potential — conservative estimate (35% of stuck members convert after fix)</div>
+    <div class="fix-grid">
+      <div class="fix-item"><div class="fi-label">New conversions/mo</div><div class="fi-val" id="c-fconv">0</div></div>
+      <div class="fix-item"><div class="fi-label">Revenue recovered/mo</div><div class="fi-val" id="c-fmo">R 0</div></div>
+      <div class="fix-item"><div class="fi-label">Revenue recovered/yr</div><div class="fi-val" id="c-fyr">R 0</div></div>
+    </div>
+  </div>
+
+  <div class="assumptions">
+    <div class="arow"><span class="ak">SA cart abandonment rate</span><span class="av">79% <small>· Mastercard / Netcash 2025</small></span></div>
+    <div class="arow"><span class="ak">Login friction abandonment</span><span class="av">87% <small>· Frontegg / Forrester</small></span></div>
+    <div class="arow"><span class="ak">Avg identifiers per customer</span><span class="av">2.6 <small>· Retail Data Engineering 2025</small></span></div>
+    <div class="arow"><span class="ak">Affected loyalty members (estimate)</span><span class="av">~22% of loyalty visitors</span></div>
+    <div class="arow"><span class="ak">Recovery rate post-fix</span><span class="av">35% conservative · 60% optimistic</span></div>
+  </div>
+</section>
+
+<hr class="divider">
+
+<footer>
+  <div>
+    <div class="footer-brand">Ventura Decision Systems</div>
+    <div class="footer-sub">Pretoria, South Africa</div>
+    <div class="footer-sub" style="margin-top:4px">Sabelo Thwala, Founder</div>
+  </div>
+  <div class="footer-note">This audit documents a real customer experience failure discovered through direct use of the Woolworths platform. The fix prototype and revenue model are produced independently by Ventura Decision Systems.</div>
+</footer>
+
+<script>
+const broken=[
+  {pips:[1,0,0,0,0],note:`The e-commerce login checks its own <strong>auth database</strong> — entirely separate from the in-store loyalty/POS system. Your email and loyalty data exist in the POS stack but no e-commerce account has ever been provisioned.`,html(){return`<div class="p-brand">Woolworths<span>.</span></div><div class="p-title">Sign in</div><div class="p-sub">Welcome back</div><div class="p-field"><label>Email address</label><input class="p-input" value="user@gmail.com" readonly></div><div class="p-field"><label>Password</label><input class="p-input" type="password" value="password" readonly></div><button class="p-btn">Sign in</button><button class="p-link">Forgot password?</button>`}},
+  {pips:[2,1,0,0,0],note:`Dead end #1. The system returns "not found" — no alternative path. <strong>Forgot password also fails</strong> because there's no e-commerce account to send a reset to.`,html(){return`<div class="p-brand">Woolworths<span>.</span></div><div class="p-title">Sign in</div><div class="p-sub"> </div><div class="p-err"><div class="p-err-t">Email address not found</div><div class="p-err-b">We couldn't find an account for user@gmail.com</div></div><div class="p-field"><label>Email address</label><input class="p-input" value="user@gmail.com" readonly></div><button class="p-btn">Try forgot password</button><button class="p-btn-s">Create a new account</button>`}},
+  {pips:[2,2,1,0,0],note:`Trying with a different email. The form requires a SA ID number — but that <strong>ID already lives in the loyalty database</strong> tied to the original email. A conflict is about to surface.`,html(){return`<div class="p-brand">Woolworths<span>.</span></div><div class="p-title">Create account</div><div class="p-sub">Join Woolworths online</div><div class="p-field"><label>Email address</label><input class="p-input" value="other@gmail.com" readonly></div><div class="p-field"><label>SA ID number</label><input class="p-input" value="9402••••••••••" readonly></div><div class="p-spacer"></div><button class="p-btn">Create account</button>`}},
+  {pips:[2,2,2,1,0],note:`The system <strong>knows the ID belongs to the original email</strong> — proof the loyalty data is there. But clicking "sign in" sends you back to Step 1 where that email doesn't exist.`,html(){return`<div class="p-brand">Woolworths<span>.</span></div><div class="p-title">Create account</div><div class="p-sub"> </div><div class="p-err"><div class="p-err-t">ID number already registered</div><div class="p-err-b">This ID is linked to user@gmail.com. Sign in with that email instead.</div></div><div class="p-field"><label>Email</label><input class="p-input" value="other@gmail.com" readonly></div><button class="p-btn-s">Sign in with user@gmail.com</button>`}},
+  {pips:[2,2,2,2,2],note:`The data exists. The intent exists. The relationship exists. <strong>The plumbing doesn't.</strong> A customer who should convert in 60 seconds hits a loop with no exit.`,html(){return`<div class="p-center"><div class="p-ring-err"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M12 8v5M12 16h.01" stroke="#f09595" stroke-width="1.5" stroke-linecap="round"/><circle cx="12" cy="12" r="9" stroke="#f09595" stroke-width="1.5"/></svg></div><div class="p-title" style="margin-bottom:8px">Circular dead end</div><div class="p-sub" style="margin-bottom:0">Email not found → reset fails → new account blocked → sign in link → email not found.</div><div class="p-loop"><div class="p-loop-l">Business impact</div><div class="p-loop-t">Customer with purchase intent and an active loyalty relationship — lost to a competitor.</div></div></div>`}}
+];
+
+const fix=[
+  {pips:[1,0,0,0,0],note:`<strong>Key change:</strong> When the e-commerce auth layer can't find the email, instead of a dead end, the UI surfaces a "Claim Your Account" path. One conditional in the sign-in error handler.`,html(){return`<div class="p-brand">Woolworths<span>.</span></div><div class="p-title">Sign in</div><div class="p-sub"> </div><div class="p-err"><div class="p-err-t">Email address not found</div><div class="p-err-b">We couldn't find an online account for user@gmail.com.</div></div><div class="p-claim"><div class="p-claim-icon">★</div><div><div class="p-claim-t">Have a Woolworths card?</div><div class="p-claim-b">Link your in-store account and get online access instantly.</div></div></div><button class="p-btn">Claim my account</button><div class="p-divrow"><div class="p-divline"></div><div class="p-divtxt">or</div><div class="p-divline"></div></div><button class="p-btn-s">Create a new account</button>`}},
+  {pips:[2,1,0,0,0],note:`The claim flow <strong>queries the loyalty/POS system directly</strong> using an existing unique identifier. No new data needed — these identifiers are already in the loyalty database.`,html(){return`<div class="p-brand">Woolworths<span>.</span></div><div class="p-title">Verify identity</div><div class="p-sub">Find your existing profile using your rewards card or ID number.</div><div class="p-field"><label>Rewards card number</label><input class="p-input" placeholder="6 009 •••• •••• ••••" readonly style="color:rgba(255,255,255,.25)"></div><div class="p-divrow"><div class="p-divline"></div><div class="p-divtxt">or</div><div class="p-divline"></div></div><div class="p-field"><label>SA ID number</label><input class="p-input" value="9402••••••••••" readonly></div><div class="p-spacer"></div><button class="p-btn">Find my account</button>`}},
+  {pips:[2,2,1,0,0],note:`The loyalty profile is surfaced and confirmed before any linking happens. <strong>Full transparency, explicit consent.</strong> The same ID that caused the error is now the key to the fix.`,html(){return`<div class="p-brand">Woolworths<span>.</span></div><div class="p-title">We found you</div><div class="p-sub">Confirm your details before we link your account.</div><div class="p-icard"><div class="p-irow"><span class="k">Name</span><span class="v">Sabelo T.</span></div><div class="p-irow"><span class="k">Linked email</span><span class="v">user@gmail.com</span></div><div class="p-irow"><span class="k">Rewards tier</span><span class="v hi">Gold member</span></div><div class="p-irow"><span class="k">Points balance</span><span class="v hi">4,850 pts</span></div><div class="p-irow"><span class="k">Member since</span><span class="v">March 2022</span></div></div><button class="p-btn">Yes, this is me</button><button class="p-link">This isn't my account</button>`}},
+  {pips:[2,2,2,1,0],note:`The e-commerce auth system <strong>provisions a new account</strong> and attaches the loyalty profile ID as a foreign key. One database write. Both systems share a unified customer record going forward.`,html(){return`<div class="p-brand">Woolworths<span>.</span></div><div class="p-title">Set a password</div><div class="p-sub">Create a password for your new online account.</div><div class="p-field"><label>New password</label><input class="p-input" type="password" value="securepass" readonly></div><div class="p-field"><label>Confirm password</label><input class="p-input" type="password" value="securepass" readonly></div><div class="p-metabox"><div class="p-metalabel">Linking to existing profile</div><div class="p-metaval">user@gmail.com · Gold member · 4,850 pts</div></div><button class="p-btn">Create online account</button>`}},
+  {pips:[2,2,2,2,2],note:`Resolution: <strong>zero new data collected</strong>, existing loyalty relationship preserved, online account active, customer converts. This is a flow problem — not a data problem. The data was always there.`,html(){return`<div class="p-center"><div class="p-ring-ok">✓</div><div class="p-title" style="margin-bottom:8px">You're in.</div><div class="p-sub" style="margin-bottom:16px">Your rewards and history are now available online.</div><div class="p-icard" style="text-align:left;width:100%"><div class="p-irow"><span class="k">Points</span><span class="v hi">4,850 pts</span></div><div class="p-irow"><span class="k">Tier</span><span class="v hi">Gold member</span></div><div class="p-irow"><span class="k">Status</span><span class="v ok">Online + In-store linked ✓</span></div></div></div>`}}
+];
+
+let pMode='broken', pStep=0;
+
+function cur(){return pMode==='broken'?broken:fix;}
+
+function renderPips(){
+  return cur()[pStep].pips.map(v=>`<div class="proto-pip ${v===2?'done':v===1?'act':''}"></div>`).join('');
+}
+
+function renderProto(){
+  const s=cur()[pStep];
+  document.getElementById('pscreen').innerHTML=`<div class="proto-pips">${renderPips()}</div>${s.html()}`;
+  document.getElementById('panno').innerHTML=s.note;
+  const isLast=pStep===cur().length-1;
+  document.getElementById('proto-next-btn').textContent=isLast?'Restart':'Next step';
+  document.getElementById('proto-next-btn').onclick=isLast?protoRestart:protoNext;
+}
+
+function protoNext(){if(pStep<cur().length-1){pStep++;renderProto();}}
+function protoRestart(){pStep=0;renderProto();}
+function setProtoMode(m){
+  pMode=m;pStep=0;
+  document.getElementById('pt-b').className='proto-tab'+(m==='broken'?' active':'');
+  document.getElementById('pt-f').className='proto-tab'+(m==='fix'?' active':'');
+  renderProto();
+}
+renderProto();
+
+const fmt=n=>'R '+Math.round(n).toLocaleString('en-ZA');
+const fmtN=n=>Math.round(n).toLocaleString('en-ZA');
+
+function calcRevenue(){
+  const v=+document.getElementById('cv').value;
+  const aov=+document.getElementById('caov').value;
+  const lm=+document.getElementById('clm').value/100;
+  const cr=+document.getElementById('ccr').value/100;
+  document.getElementById('cv-out').textContent=Math.round(v).toLocaleString('en-ZA');
+  document.getElementById('caov-out').textContent=Math.round(aov).toLocaleString('en-ZA');
+  document.getElementById('clm-out').textContent=Math.round(lm*100);
+  document.getElementById('ccr-out').textContent=(+document.getElementById('ccr').value).toFixed(1);
+  const stuck=Math.round(v*lm*0.22);
+  const lostMo=Math.round(stuck*cr*aov);
+  const lostYr=Math.round(lostMo*12);
+  document.getElementById('c-stuck').textContent=fmtN(stuck);
+  document.getElementById('c-mo').textContent=fmt(lostMo);
+  document.getElementById('c-yr').textContent=fmt(lostYr);
+  document.getElementById('c-pct').textContent=(cr*100).toFixed(1)+'%';
+  document.getElementById('c-bar').style.width=Math.min(Math.round(cr/0.08*100),100)+'%';
+  const fc=Math.round(stuck*0.35);
+  document.getElementById('c-fconv').textContent=fmtN(fc);
+  document.getElementById('c-fmo').textContent=fmt(fc*cr*aov);
+  document.getElementById('c-fyr').textContent=fmt(fc*cr*aov*12);
+}
+['cv','caov','clm','ccr'].forEach(id=>document.getElementById(id).addEventListener('input',calcRevenue));
+calcRevenue();
+</script>
+</body>
+</html>
